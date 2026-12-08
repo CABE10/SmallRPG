@@ -1,0 +1,12 @@
+@baseUrl = http://127.0.0.1:5080
+
+### Get current positions
+GET {{baseUrl}}/api/game/state
+
+### OpenAPI document in development
+GET {{baseUrl}}/openapi/v1.json
+
+### Connect with a WebSocket client to receive state updates
+# ws://127.0.0.1:5080/api/game/socket
+# Origin: http://localhost:5173
+# Send: {"direction":"up"}
