@@ -23,6 +23,9 @@ export function drawSprite(
   const outline = "#392e46";
   const skin = "#f4cba3";
   const boots = "#282536";
+  const pack = "#7742ab";
+  const packShade = "#4d2a70";
+  const packHighlight = "#ad7dd4";
   const mirror = player.facing === "left";
   const fill = (x: number, y: number, width: number, height: number, color: string) => {
     context.fillStyle = color;
@@ -46,7 +49,12 @@ export function drawSprite(
   if (player.facing === "up") {
     fill(5, 2, 6, 2, hat);
     fill(4, 4, 8, 4, hair);
-    fill(6, 8, 4, 5, hat);
+    fill(4, 8, 2, 4, packShade);
+    fill(10, 8, 2, 4, packShade);
+    fill(5, 8, 6, 5, packShade);
+    fill(6, 9, 4, 3, pack);
+    fill(6, 9, 4, 1, packHighlight);
+    fill(7, 11, 2, 1, packShade);
   } else if (player.facing === "down") {
     fill(4, 2, 8, 3, hat);
     fill(5, 4, 6, 4, skin);
@@ -58,5 +66,8 @@ export function drawSprite(
     fill(9, 5, 1, 1, blinking ? "#b88062" : boots);
     fill(11, 6, 1, 1, skin);
     fill(4, 9, 2, 4, hair);
+    fill(3, 9, 3, 4, packShade);
+    fill(3, 10, 2, 2, pack);
+    fill(3, 10, 2, 1, packHighlight);
   }
 }

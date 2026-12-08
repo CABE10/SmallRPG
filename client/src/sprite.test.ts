@@ -55,4 +55,16 @@ describe("character sprite", () => {
       .toHaveLength(0);
     expect(draw("left", 0, true).filter(({ color }) => color === "#b88062")).toHaveLength(1);
   });
+
+  it("shows a purple backpack from behind and its mirrored edge from the sides", () => {
+    const packColors = new Set(["#7742ab", "#4d2a70", "#ad7dd4"]);
+    const packRects = (facing: Player["facing"]) => draw(facing)
+      .filter(({ color }) => packColors.has(color));
+    expect(packRects("up").some(({ color, width }) =>
+      color === "#4d2a70" && width === 18)).toBe(true);
+    expect(packRects("down")).toHaveLength(0);
+    expect(packRects("right").some(({ color }) => color === "#7742ab")).toBe(true);
+    expect(packRects("left").some(({ color }) => color === "#7742ab")).toBe(true);
+    expect(packRects("left")[0].x).toBeGreaterThan(packRects("right")[0].x);
+  });
 });
