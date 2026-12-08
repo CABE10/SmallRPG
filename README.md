@@ -6,6 +6,9 @@ in four directions. The 48 by 72 pixel sprite faces and walks in the direction
 you move, has blonde hair and a purple backpack, and blinks briefly every 3 to 5 seconds. Open another tab to see
 positions and facing synchronize.
 
+A slime wanders around the world. Each separate touch costs a heart. After three
+touches the character becomes a ghost that can still move in any direction.
+
 ## Run locally
 
 Requires .NET 9 and Node.js 20.19 or newer.

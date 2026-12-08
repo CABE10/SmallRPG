@@ -7,6 +7,7 @@ namespace SmallRPG.Server;
 public sealed class GameSocketHub(IGameWorld world, ILogger<GameSocketHub> logger)
 {
     private readonly ConcurrentDictionary<Guid, Client> _clients = new();
+    private readonly SemaphoreSlim _broadcastGate = new(1, 1);
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     public async Task RunAsync(WebSocket socket, CancellationToken cancellationToken)
@@ -17,7 +18,8 @@ public sealed class GameSocketHub(IGameWorld world, ILogger<GameSocketHub> logge
 
         try
         {
-            await SendAsync(client, new GameWelcomeResponse("welcome", id, world.Snapshot().Players), cancellationToken);
+            var initial = world.Snapshot();
+            await SendAsync(client, new GameWelcomeResponse("welcome", id, initial.Players, initial.Slime), cancellationToken);
             await BroadcastAsync(cancellationToken);
 
             var buffer = new byte[1024];
@@ -60,20 +62,28 @@ public sealed class GameSocketHub(IGameWorld world, ILogger<GameSocketHub> logge
         }
     }
 
-    private async Task BroadcastAsync(CancellationToken cancellationToken)
+    public async Task BroadcastAsync(CancellationToken cancellationToken)
     {
-        var state = world.Snapshot();
-        var message = new { Type = "state", state.Players };
-        foreach (var client in _clients.Values)
+        await _broadcastGate.WaitAsync(cancellationToken);
+        try
         {
-            try
+            var state = world.Snapshot();
+            var message = new { Type = "state", state.Players, state.Slime };
+            foreach (var client in _clients.Values)
             {
-                await SendAsync(client, message, cancellationToken);
+                try
+                {
+                    await SendAsync(client, message, cancellationToken);
+                }
+                catch (WebSocketException exception)
+                {
+                    logger.LogWarning(exception, "Unable to send game state to a disconnected client");
+                }
             }
-            catch (WebSocketException exception)
-            {
-                logger.LogWarning(exception, "Unable to send game state to a disconnected client");
-            }
+        }
+        finally
+        {
+            _broadcastGate.Release();
         }
     }
 

@@ -28,6 +28,12 @@ h1 {
   color: #b6d7ac;
 }
 
+#hearts {
+  color: #ef6e76;
+  font-size: 1.8rem;
+  letter-spacing: 0.15rem;
+}
+
 canvas {
   display: block;
   width: 100%;

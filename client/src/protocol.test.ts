@@ -11,11 +11,12 @@ describe("game protocol", () => {
   });
 
   it("accepts welcome and state updates with valid players", () => {
-    const players = [{ id: "player-1", x: 320, y: 240, facing: "left" }];
-    expect(parseGameMessage(JSON.stringify({ type: "welcome", playerId: "player-1", players })))
-      .toEqual({ type: "welcome", playerId: "player-1", players });
-    expect(parseGameMessage(JSON.stringify({ type: "state", players })))
-      .toEqual({ type: "state", players });
+    const players = [{ id: "player-1", x: 320, y: 240, facing: "left", health: 0, isGhost: true }];
+    const slime = { x: 160, y: 120 };
+    expect(parseGameMessage(JSON.stringify({ type: "welcome", playerId: "player-1", players, slime })))
+      .toEqual({ type: "welcome", playerId: "player-1", players, slime });
+    expect(parseGameMessage(JSON.stringify({ type: "state", players, slime })))
+      .toEqual({ type: "state", players, slime });
   });
 
   it("rejects malformed or incomplete server messages", () => {
@@ -24,6 +25,10 @@ describe("game protocol", () => {
     expect(() => parseGameMessage('{"type":"welcome","players":[]}'))
       .toThrow("Invalid game message");
     expect(() => parseGameMessage('{"type":"state","players":[{"id":"a","x":0,"y":0,"facing":"diagonal"}]}'))
+      .toThrow("Invalid game message");
+    expect(() => parseGameMessage('{"type":"state","players":[],"slime":{"x":"bad","y":0}}'))
+      .toThrow("Invalid game message");
+    expect(() => parseGameMessage('{"type":"state","players":[{"id":"a","x":0,"y":0,"facing":"up","health":-1,"isGhost":false}],"slime":{"x":0,"y":0}}'))
       .toThrow("Invalid game message");
   });
 });

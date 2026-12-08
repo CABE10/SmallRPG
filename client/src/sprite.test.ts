@@ -12,7 +12,7 @@ function draw(facing: Player["facing"], frame = 0, blinking = false): Rectangle[
       rectangles.push({ x, y, width, height, color: this.fillStyle });
     },
   };
-  drawSprite(context, { id: "player", x: 100, y: 100, facing }, true, frame, blinking);
+  drawSprite(context, { id: "player", x: 100, y: 100, facing, health: 3, isGhost: false }, true, frame, blinking);
   return rectangles;
 }
 

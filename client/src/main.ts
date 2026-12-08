@@ -1,6 +1,7 @@
 import "./style.css";
-import { parseGameMessage, type Player } from "./protocol";
+import { parseGameMessage, type Player, type Slime } from "./protocol";
 import { drawSprite } from "./sprite";
+import { drawGhost, drawSlime } from "./creatures";
 import { MovementInput } from "./movementInput";
 import { BlinkAnimation } from "./blinkAnimation";
 
@@ -12,12 +13,14 @@ function requiredElement<T extends Element>(selector: string): T {
 
 const canvas = requiredElement<HTMLCanvasElement>("#game");
 const status = requiredElement<HTMLElement>("#status");
+const hearts = requiredElement<HTMLElement>("#hearts");
 const gameContext = canvas.getContext("2d");
 if (!gameContext) throw new Error("Canvas 2D rendering is unavailable");
 const context: CanvasRenderingContext2D = gameContext;
 
 let playerId: string | null = null;
 let players: Player[] = [];
+let slime: Slime | null = null;
 let socket: WebSocket;
 const frames = new Map<string, number>();
 const blinks = new BlinkAnimation(render);
@@ -34,13 +37,20 @@ function render(): void {
   context.fillStyle = "#c7a875";
   context.fillRect(0, 224, canvas.width, 48);
   context.fillRect(304, 0, 48, canvas.height);
+  if (slime) drawSlime(context, slime);
   for (const player of players) {
-    drawSprite(context, player, player.id === playerId, frames.get(player.id) ?? 0,
+    if (player.isGhost) drawGhost(context, player.x, player.y);
+    else drawSprite(context, player, player.id === playerId, frames.get(player.id) ?? 0,
       blinks.isBlinking(player.id));
   }
 }
 
-function updatePlayers(next: Player[]): void {
+function updateWorld(next: Player[], nextSlime: Slime): void {
+  slime = nextSlime;
+  const self = next.find((player) => player.id === playerId);
+  hearts.textContent = self ? "♥".repeat(self.health) + "♡".repeat(3 - self.health) : "♡♡♡";
+  hearts.setAttribute("aria-label", self ? `${self.health} of 3 hearts` : "Health unavailable");
+  if (self?.isGhost) status.textContent = "Ghost";
   const activeIds = new Set(next.map((player) => player.id));
   for (const id of frames.keys()) {
     if (!activeIds.has(id)) frames.delete(id);
@@ -67,6 +77,8 @@ function connect(): void {
   status.textContent = "Connecting...";
   playerId = null;
   players = [];
+  slime = null;
+  hearts.textContent = "♡♡♡";
   frames.clear();
   blinks.clear();
   render();
@@ -79,7 +91,7 @@ function connect(): void {
         playerId = message.playerId;
         status.textContent = "Connected";
       }
-      updatePlayers(message.players);
+      updateWorld(message.players, message.slime);
     } catch (error) {
       status.textContent = "Invalid server message";
       console.error(error);
@@ -90,6 +102,8 @@ function connect(): void {
     status.textContent = "Disconnected. Reconnecting...";
     playerId = null;
     players = [];
+    slime = null;
+    hearts.textContent = "♡♡♡";
     frames.clear();
     blinks.clear();
     render();
