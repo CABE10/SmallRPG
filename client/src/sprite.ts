@@ -1,7 +1,9 @@
 import type { Player } from "./protocol";
 
 const scale = 3;
-export const spriteSize = 16 * scale;
+const tileSize = 16;
+export const spriteWidth = tileSize * scale;
+export const spriteHeight = spriteWidth * 1.5;
 type SpriteContext = Pick<CanvasRenderingContext2D, "fillStyle" | "fillRect">;
 
 export function drawSprite(
@@ -10,8 +12,10 @@ export function drawSprite(
   isMe: boolean,
   frame: number,
 ): void {
-  const originX = player.x - (spriteSize - 16) / 2;
-  const originY = player.y - (spriteSize - 16) / 2;
+  const originX = player.x - (spriteWidth - tileSize) / 2;
+  const groundY = player.y + (spriteWidth + tileSize) / 2;
+  const originY = groundY - spriteHeight;
+  const verticalScale = spriteHeight / tileSize;
   const coat = isMe ? "#b97746" : "#517da2";
   const hat = isMe ? "#f5cb59" : "#7bc8eb";
   const hair = "#392e46";
@@ -21,10 +25,10 @@ export function drawSprite(
   const fill = (x: number, y: number, width: number, height: number, color: string) => {
     context.fillStyle = color;
     context.fillRect(
-      originX + (mirror ? 16 - x - width : x) * scale,
-      originY + y * scale,
+      originX + (mirror ? tileSize - x - width : x) * scale,
+      originY + Math.round(y * verticalScale),
       width * scale,
-      height * scale,
+      Math.round((y + height) * verticalScale) - Math.round(y * verticalScale),
     );
   };
 

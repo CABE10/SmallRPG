@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Player } from "./protocol";
-import { drawSprite, spriteSize } from "./sprite";
+import { drawSprite, spriteHeight, spriteWidth } from "./sprite";
 
 type Rectangle = { x: number; y: number; width: number; height: number; color: string };
 
@@ -17,18 +17,21 @@ function draw(facing: Player["facing"], frame = 0): Rectangle[] {
 }
 
 describe("character sprite", () => {
-  it("renders a 48 by 48 pixel character at three times the original size", () => {
+  it("keeps the width and foot position while making the sprite 1.5 times taller", () => {
     const rectangles = draw("down");
-    expect(spriteSize).toBe(48);
+    expect(spriteWidth).toBe(48);
+    expect(spriteHeight).toBe(72);
     expect(Math.min(...rectangles.map(({ x }) => x))).toBe(84);
     expect(Math.max(...rectangles.map(({ x, width }) => x + width))).toBe(132);
-    expect(Math.min(...rectangles.map(({ y }) => y))).toBe(90);
+    expect(Math.min(...rectangles.map(({ y }) => y))).toBe(69);
     expect(Math.max(...rectangles.map(({ y, height }) => y + height))).toBe(132);
+    expect(rectangles.every(({ x, y, width, height }) =>
+      [x, y, width, height].every(Number.isInteger))).toBe(true);
   });
 
   it("shows two eyes from the front, no eyes from behind, and mirrored side profiles", () => {
     const eyes = (facing: Player["facing"]) => draw(facing)
-      .filter(({ color, width, height }) => color === "#282536" && width === 3 && height === 3);
+      .filter(({ color, width, height }) => color === "#282536" && width === 3 && height === 4);
     expect(eyes("down")).toHaveLength(2);
     expect(eyes("up")).toHaveLength(0);
     expect(eyes("right")).toHaveLength(1);
@@ -38,7 +41,7 @@ describe("character sprite", () => {
 
   it("alternates the feet while walking", () => {
     const feet = (frame: number) => draw("down", frame)
-      .filter(({ color, width, height }) => color === "#282536" && width === 9 && height === 9)
+      .filter(({ color, width, height }) => color === "#282536" && width === 9 && height === 13)
       .map(({ x }) => x);
     expect(feet(1)).not.toEqual(feet(2));
   });
