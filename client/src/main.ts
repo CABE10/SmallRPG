@@ -1,6 +1,7 @@
 import "./style.css";
-import { directionForKeys, parseGameMessage, type Player } from "./protocol";
+import { parseGameMessage, type Player } from "./protocol";
 import { drawSprite } from "./sprite";
+import { MovementInput } from "./movementInput";
 
 function requiredElement<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -17,7 +18,6 @@ const context: CanvasRenderingContext2D = gameContext;
 let playerId: string | null = null;
 let players: Player[] = [];
 let socket: WebSocket;
-const keys = new Set<string>();
 const frames = new Map<string, number>();
 
 function render(): void {
@@ -94,28 +94,18 @@ function connect(): void {
   });
 }
 
-window.addEventListener("keydown", (event) => {
-  const key = event.key.toLowerCase();
-  if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(key)) {
-    event.preventDefault();
-    if (!keys.has(key)) sendDirection(key);
-    keys.add(key);
-  }
-});
-window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
-window.addEventListener("blur", () => keys.clear());
-
-function sendDirection(key: string): void {
-  const direction = directionForKeys(new Set([key]));
-  if (direction && playerId && socket.readyState === WebSocket.OPEN) {
+const movement = new MovementInput((direction) => {
+  if (playerId && socket.readyState === WebSocket.OPEN) {
     socket.send(JSON.stringify({ direction }));
   }
-}
-
-window.setInterval(() => {
-  const direction = directionForKeys(keys);
-  if (direction) sendDirection(direction);
-}, 100);
+});
+window.addEventListener("keydown", (event) => {
+  if (movement.press(event.key.toLowerCase())) event.preventDefault();
+});
+window.addEventListener("keyup", (event) => movement.release(event.key.toLowerCase()));
+window.addEventListener("blur", () => movement.clear());
+canvas.addEventListener("pointerdown", () => canvas.focus());
 
 render();
 connect();
+canvas.focus({ preventScroll: true });

@@ -27,7 +27,7 @@ public sealed class GameWorld : IGameWorld
 {
     public const int Width = 640;
     public const int Height = 480;
-    public const int Step = 16;
+    public const int Step = 8;
 
     private readonly Dictionary<Guid, PlayerResponse> _players = new();
     private readonly object _gate = new();

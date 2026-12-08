@@ -5,10 +5,10 @@ namespace SmallRPG.Server.Tests;
 public class GameWorldTests
 {
     [Theory]
-    [InlineData("up", 320, 224)]
-    [InlineData("down", 320, 256)]
-    [InlineData("left", 304, 240)]
-    [InlineData("right", 336, 240)]
+    [InlineData("up", 320, 232)]
+    [InlineData("down", 320, 248)]
+    [InlineData("left", 312, 240)]
+    [InlineData("right", 328, 240)]
     public void MoveChangesPositionInRequestedDirection(string direction, int x, int y)
     {
         var world = new GameWorld();
@@ -57,6 +57,6 @@ public class GameWorldTests
 
         Assert.Equal(new PlayerResponse(id, 320, 0, "up"), Assert.Single(world.Snapshot().Players));
         world.TryMove(id, "left");
-        Assert.Equal(new PlayerResponse(id, 304, 0, "left"), Assert.Single(world.Snapshot().Players));
+        Assert.Equal(new PlayerResponse(id, 312, 0, "left"), Assert.Single(world.Snapshot().Players));
     }
 }
