@@ -28,11 +28,29 @@ export function drawGhost(context: CreatureContext, x: number, y: number): void 
     context.fillStyle = color;
     context.fillRect(left + dx, top + dy, width, height);
   };
-  fill(5, 4, 38, 12, "#dce9f5");
-  fill(2, 16, 44, 34, "#eaf3ff");
-  fill(4, 50, 8, 13, "#eaf3ff");
-  fill(16, 50, 9, 18, "#eaf3ff");
-  fill(30, 50, 12, 11, "#eaf3ff");
-  fill(12, 26, 6, 9, "#536c8b");
-  fill(29, 26, 6, 9, "#536c8b");
+  fill(8, 68, 32, 3, "rgba(12, 35, 29, 0.25)");
+  fill(14, 3, 20, 3, "#84afc3");
+  fill(8, 6, 32, 6, "#84afc3");
+  fill(5, 12, 38, 9, "#84afc3");
+  fill(2, 21, 44, 33, "#84afc3");
+  fill(5, 54, 38, 6, "#84afc3");
+  fill(5, 60, 9, 6, "#84afc3");
+  fill(19, 60, 10, 9, "#84afc3");
+  fill(34, 60, 9, 6, "#84afc3");
+
+  fill(14, 6, 20, 3, "#f1fbff");
+  fill(8, 9, 32, 12, "#f1fbff");
+  fill(5, 21, 38, 30, "#e1f4fc");
+  fill(8, 51, 32, 9, "#c8e9f4");
+  fill(8, 60, 3, 3, "#c8e9f4");
+  fill(22, 60, 4, 6, "#c8e9f4");
+  fill(37, 60, 3, 3, "#c8e9f4");
+  fill(10, 15, 5, 9, "#ffffff");
+  fill(8, 36, 5, 4, "#efcbdc");
+  fill(35, 36, 5, 4, "#efcbdc");
+  fill(14, 25, 6, 9, "#3d6078");
+  fill(28, 25, 6, 9, "#3d6078");
+  fill(15, 26, 2, 2, "#ffffff");
+  fill(29, 26, 2, 2, "#ffffff");
+  fill(21, 39, 6, 3, "#68899b");
 }
