@@ -61,7 +61,7 @@ describe("character sprite", () => {
     const packRects = (facing: Player["facing"]) => draw(facing)
       .filter(({ color }) => packColors.has(color));
     expect(packRects("up").some(({ color, width, height }) =>
-      color === "#4d2a70" && width === 36 && height === 45)).toBe(true);
+      color === "#4d2a70" && width === 30 && height === 36)).toBe(true);
     expect(packRects("down")).toHaveLength(0);
     expect(packRects("right").some(({ color, width, height }) =>
       color === "#4d2a70" && width === 18 && height === 36)).toBe(true);
@@ -73,8 +73,8 @@ describe("character sprite", () => {
       draw(facing).filter((rect) =>
         x >= rect.x && x < rect.x + rect.width &&
         y >= rect.y && y < rect.y + rect.height).at(-1)?.color;
-    expect(visibleColor("up", 91, 84)).toBe("#4d2a70");
-    expect(visibleColor("up", 125, 127)).toBe("#4d2a70");
+    expect(visibleColor("up", 94, 88)).toBe("#4d2a70");
+    expect(visibleColor("up", 122, 122)).toBe("#4d2a70");
     expect(visibleColor("right", 88, 88)).toBe("#4d2a70");
   });
 });

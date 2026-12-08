@@ -45,10 +45,10 @@ export function drawSprite(
   fill(12, 9, 2, 4, skin);
 
   if (player.facing === "up") {
-    fill(2, 5, 12, 10, packShade);
-    fill(3, 6, 10, 8, pack);
-    fill(3, 8, 10, 2, packHighlight);
-    fill(5, 11, 6, 3, packShade);
+    fill(3, 6, 10, 8, packShade);
+    fill(4, 7, 8, 6, pack);
+    fill(4, 8, 8, 2, packHighlight);
+    fill(5, 11, 6, 2, packShade);
     fill(6, 12, 4, 1, packHighlight);
     fill(5, 2, 6, 2, hat);
     fill(4, 4, 8, 4, hair);
