@@ -2,7 +2,8 @@
 
 A browser RPG prototype with a C# game server and a TypeScript client.
 The game opens directly to the world. Arrow keys or WASD move your character
-in four directions. Open another tab to see positions synchronize.
+in four directions. The three-times-size sprite faces and walks in the direction
+you move. Open another tab to see positions and facing synchronize.
 
 ## Run locally
 

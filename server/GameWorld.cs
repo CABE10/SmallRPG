@@ -1,7 +1,7 @@
 namespace SmallRPG.Server;
 
-/// <summary>A player and their position in the game world.</summary>
-public sealed record PlayerResponse(Guid Id, int X, int Y);
+/// <summary>A player, their position, and the direction they face.</summary>
+public sealed record PlayerResponse(Guid Id, int X, int Y, string Facing);
 
 /// <summary>The current positions of all connected players.</summary>
 public sealed record GameStateResponse(IReadOnlyList<PlayerResponse> Players);
@@ -37,7 +37,7 @@ public sealed class GameWorld : IGameWorld
         lock (_gate)
         {
             var id = Guid.NewGuid();
-            _players.Add(id, new PlayerResponse(id, Width / 2, Height / 2));
+            _players.Add(id, new PlayerResponse(id, Width / 2, Height / 2, "down"));
             return id;
         }
     }
@@ -69,7 +69,8 @@ public sealed class GameWorld : IGameWorld
             _players[id] = player with
             {
                 X = Math.Clamp(player.X + dx, 0, Width - Step),
-                Y = Math.Clamp(player.Y + dy, 0, Height - Step)
+                Y = Math.Clamp(player.Y + dy, 0, Height - Step),
+                Facing = direction
             };
             return true;
         }

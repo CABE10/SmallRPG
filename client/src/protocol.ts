@@ -4,6 +4,7 @@ export interface Player {
   id: string;
   x: number;
   y: number;
+  facing: Direction;
 }
 
 export type GameMessage =
@@ -39,5 +40,7 @@ function isPlayer(value: unknown): value is Player {
   return typeof value === "object" && value !== null &&
     "id" in value && typeof value.id === "string" &&
     "x" in value && typeof value.x === "number" && Number.isFinite(value.x) &&
-    "y" in value && typeof value.y === "number" && Number.isFinite(value.y);
+    "y" in value && typeof value.y === "number" && Number.isFinite(value.y) &&
+    "facing" in value && (value.facing === "up" || value.facing === "down" ||
+      value.facing === "left" || value.facing === "right");
 }

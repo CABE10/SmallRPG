@@ -1,5 +1,6 @@
 import "./style.css";
 import { directionForKeys, parseGameMessage, type Player } from "./protocol";
+import { drawSprite } from "./sprite";
 
 function requiredElement<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -17,26 +18,7 @@ let playerId: string | null = null;
 let players: Player[] = [];
 let socket: WebSocket;
 const keys = new Set<string>();
-
-function drawSprite(player: Player): void {
-  const { x, y } = player;
-  const isMe = player.id === playerId;
-  context.fillStyle = "rgba(12, 35, 29, 0.35)";
-  context.fillRect(x + 2, y + 14, 14, 3);
-  context.fillStyle = isMe ? "#f5cb59" : "#7bc8eb";
-  context.fillRect(x + 4, y + 1, 8, 6);
-  context.fillStyle = "#392e46";
-  context.fillRect(x + 3, y + 7, 10, 7);
-  context.fillStyle = isMe ? "#b97746" : "#517da2";
-  context.fillRect(x + 5, y + 7, 6, 6);
-  context.fillStyle = "#f4cba3";
-  context.fillRect(x + 5, y + 3, 6, 4);
-  context.fillStyle = "#282536";
-  context.fillRect(x + 6, y + 5, 1, 1);
-  context.fillRect(x + 9, y + 5, 1, 1);
-  context.fillRect(x + 4, y + 14, 3, 2);
-  context.fillRect(x + 9, y + 14, 3, 2);
-}
+const frames = new Map<string, number>();
 
 function render(): void {
   context.fillStyle = "#639e65";
@@ -50,13 +32,38 @@ function render(): void {
   context.fillStyle = "#c7a875";
   context.fillRect(0, 224, canvas.width, 48);
   context.fillRect(304, 0, 48, canvas.height);
-  for (const player of players) drawSprite(player);
+  for (const player of players) {
+    drawSprite(context, player, player.id === playerId, frames.get(player.id) ?? 0);
+  }
+}
+
+function updatePlayers(next: Player[]): void {
+  const activeIds = new Set(next.map((player) => player.id));
+  for (const id of frames.keys()) {
+    if (!activeIds.has(id)) frames.delete(id);
+  }
+  for (const player of next) {
+    const previous = players.find((other) => other.id === player.id);
+    if (previous && (previous.x !== player.x || previous.y !== player.y)) {
+      const frame = (frames.get(player.id) ?? 0) + 1;
+      frames.set(player.id, frame);
+      window.setTimeout(() => {
+        if (frames.get(player.id) === frame) {
+          frames.set(player.id, 0);
+          render();
+        }
+      }, 180);
+    }
+  }
+  players = next;
+  render();
 }
 
 function connect(): void {
   status.textContent = "Connecting...";
   playerId = null;
   players = [];
+  frames.clear();
   render();
   const scheme = location.protocol === "https:" ? "wss:" : "ws:";
   socket = new WebSocket(`${scheme}//${location.host}/api/game/socket`);
@@ -67,8 +74,7 @@ function connect(): void {
         playerId = message.playerId;
         status.textContent = "Connected";
       }
-      players = message.players;
-      render();
+      updatePlayers(message.players);
     } catch (error) {
       status.textContent = "Invalid server message";
       console.error(error);
@@ -79,6 +85,7 @@ function connect(): void {
     status.textContent = "Disconnected. Reconnecting...";
     playerId = null;
     players = [];
+    frames.clear();
     render();
     window.setTimeout(connect, 1500);
   });

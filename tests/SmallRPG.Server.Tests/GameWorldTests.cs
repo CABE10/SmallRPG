@@ -15,7 +15,7 @@ public class GameWorldTests
         var id = world.Join();
 
         Assert.True(world.TryMove(id, direction));
-        Assert.Equal(new PlayerResponse(id, x, y), Assert.Single(world.Snapshot().Players));
+        Assert.Equal(new PlayerResponse(id, x, y, direction), Assert.Single(world.Snapshot().Players));
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public class GameWorldTests
             world.TryMove(id, "left");
         }
 
-        Assert.Equal(new PlayerResponse(id, 0, 0), Assert.Single(world.Snapshot().Players));
+        Assert.Equal(new PlayerResponse(id, 0, 0, "left"), Assert.Single(world.Snapshot().Players));
     }
 
     [Fact]
@@ -40,9 +40,23 @@ public class GameWorldTests
         var id = world.Join();
 
         Assert.False(world.TryMove(id, "diagonal"));
-        Assert.Equal(new PlayerResponse(id, 320, 240), Assert.Single(world.Snapshot().Players));
+        Assert.Equal(new PlayerResponse(id, 320, 240, "down"), Assert.Single(world.Snapshot().Players));
         world.Leave(id);
         Assert.Empty(world.Snapshot().Players);
         Assert.False(world.TryMove(id, "right"));
+    }
+
+    [Fact]
+    public void FacingChangesEvenWhenMovementIsBlockedAtTheEdge()
+    {
+        var world = new GameWorld();
+        var id = world.Join();
+
+        for (var i = 0; i < 100; i++)
+            world.TryMove(id, "up");
+
+        Assert.Equal(new PlayerResponse(id, 320, 0, "up"), Assert.Single(world.Snapshot().Players));
+        world.TryMove(id, "left");
+        Assert.Equal(new PlayerResponse(id, 304, 0, "left"), Assert.Single(world.Snapshot().Players));
     }
 }
