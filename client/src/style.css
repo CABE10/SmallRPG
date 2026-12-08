@@ -1,0 +1,43 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #e8eee8;
+  background: #192b26;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 760px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+#status {
+  color: #b6d7ac;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 4 / 3;
+  image-rendering: pixelated;
+  border: 4px solid #354c3c;
+  box-sizing: border-box;
+}
+
+p {
+  color: #b6c8b7;
+}

@@ -1,0 +1,17 @@
+# SmallRPG
+
+A browser RPG prototype with a C# game server and a TypeScript client.
+The game opens directly to the world. Arrow keys or WASD move your character
+in four directions. Open another tab to see positions synchronize.
+
+## Run locally
+
+Requires .NET 9 and Node.js 20.19 or newer.
+
+1. In one terminal run `dotnet run --project server/SmallRPG.Server.csproj --launch-profile http`.
+2. In another terminal run `cd client`, `npm install`, then `npm run dev`.
+3. Open http://127.0.0.1:5173.
+
+The client proxies `/api` and WebSocket traffic to the server on
+http://127.0.0.1:5080. To check the projects, run `dotnet test SmallRPG.sln`
+and `npm test` from `client`.
