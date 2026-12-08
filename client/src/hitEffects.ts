@@ -1,6 +1,7 @@
 import type { Player } from "./protocol";
 
-type EffectContext = Pick<CanvasRenderingContext2D, "fillStyle" | "fillRect">;
+type EffectContext = Pick<CanvasRenderingContext2D,
+  "fillStyle" | "beginPath" | "moveTo" | "lineTo" | "closePath" | "fill">;
 
 export class HitEffects {
   private readonly started = new Map<string, number>();
@@ -26,20 +27,19 @@ export class HitEffects {
         continue;
       }
 
-      const spread = Math.round(progress * 12);
-      const alpha = (1 - progress).toFixed(2);
-      context.fillStyle = `rgba(255, 75, 58, ${((1 - progress) * 0.2).toFixed(2)})`;
-      context.fillRect(player.x - 19, player.y - 36, 54, 64);
-      context.fillStyle = `rgba(255, 75, 58, ${alpha})`;
-      context.fillRect(player.x - 19, player.y - 36, 54, 3);
-      context.fillRect(player.x - 19, player.y + 25, 54, 3);
-      context.fillRect(player.x - 19, player.y - 33, 3, 58);
-      context.fillRect(player.x + 32, player.y - 33, 3, 58);
-      context.fillStyle = `rgba(255, 225, 148, ${alpha})`;
-      context.fillRect(player.x - 25 - spread, player.y - 10, 7, 5);
-      context.fillRect(player.x + 34 + spread, player.y - 10, 7, 5);
-      context.fillRect(player.x + 5, player.y - 47 - spread, 6, 6);
-      context.fillRect(player.x + 5, player.y + 31 + spread, 6, 6);
+      const radius = 24 + progress * 8;
+      context.fillStyle = `rgba(235, 32, 45, ${((1 - progress) * 0.85).toFixed(2)})`;
+      context.beginPath();
+      for (let point = 0; point < 10; point++) {
+        const angle = -Math.PI / 2 + point * Math.PI / 5;
+        const distance = point % 2 === 0 ? radius : radius * 0.42;
+        const x = player.x + 8 + Math.cos(angle) * distance;
+        const y = player.y - 5 + Math.sin(angle) * distance;
+        if (point === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+      context.closePath();
+      context.fill();
     }
     return this.started.size > 0;
   }

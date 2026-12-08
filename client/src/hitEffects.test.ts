@@ -7,14 +7,16 @@ const player: Player = {
 };
 
 function drawing() {
-  const rectangles: number[][] = [];
+  const points: number[][] = [];
   return {
-    rectangles,
+    points,
     context: {
       fillStyle: "",
-      fillRect(x: number, y: number, width: number, height: number) {
-        rectangles.push([x, y, width, height]);
-      },
+      beginPath() {},
+      moveTo(x: number, y: number) { points.push([x, y]); },
+      lineTo(x: number, y: number) { points.push([x, y]); },
+      closePath() {},
+      fill() {},
     },
   };
 }
@@ -24,13 +26,14 @@ describe("collision hit effects", () => {
     const effects = new HitEffects();
     const hurt = { ...player, health: 2 };
     const ghost = { ...player, health: 0, isGhost: true };
-    const { context, rectangles } = drawing();
+    const { context, points } = drawing();
 
     expect(effects.recordDamage([], [player], 0)).toBe(false);
     expect(effects.recordDamage([player], [hurt], 10)).toBe(true);
     expect(effects.recordDamage([hurt], [hurt], 20)).toBe(false);
     expect(effects.draw(context, [hurt], 100)).toBe(true);
-    expect(rectangles.length).toBeGreaterThan(0);
+    expect(points).toHaveLength(10);
+    expect(context.fillStyle).toMatch(/^rgba\(235, 32, 45, /);
     expect(effects.draw(context, [hurt], 410)).toBe(false);
 
     expect(effects.recordDamage([hurt], [ghost], 500)).toBe(true);
