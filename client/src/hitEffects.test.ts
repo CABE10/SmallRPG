@@ -51,4 +51,15 @@ describe("collision hit effects", () => {
     effects.clear();
     expect(effects.draw(context, [hurt], 30)).toBe(false);
   });
+
+  it("draws the star at 1.5 times the previous radius throughout the animation", () => {
+    const effects = new HitEffects();
+    const hurt = { ...player, health: 2 };
+    const { context, points } = drawing();
+    effects.recordDamage([player], [hurt], 0);
+    effects.draw(context, [hurt], 0);
+    expect(points[0][1]).toBe(player.y - 5 - 36);
+    effects.draw(context, [hurt], 200);
+    expect(points[10][1]).toBe(player.y - 5 - 42);
+  });
 });

@@ -27,7 +27,7 @@ export class HitEffects {
         continue;
       }
 
-      const radius = 24 + progress * 8;
+      const radius = 36 + progress * 12;
       context.fillStyle = `rgba(235, 32, 45, ${((1 - progress) * 0.85).toFixed(2)})`;
       context.beginPath();
       for (let point = 0; point < 10; point++) {
