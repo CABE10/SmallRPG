@@ -4,6 +4,7 @@ import { drawSprite } from "./sprite";
 import { drawGhost, drawSlime } from "./creatures";
 import { MovementInput } from "./movementInput";
 import { BlinkAnimation } from "./blinkAnimation";
+import { HitEffects } from "./hitEffects";
 
 function requiredElement<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -24,8 +25,10 @@ let slime: Slime | null = null;
 let socket: WebSocket;
 const frames = new Map<string, number>();
 const blinks = new BlinkAnimation(render);
+const hitEffects = new HitEffects();
+let hitAnimation: number | null = null;
 
-function render(): void {
+function render(): boolean {
   context.fillStyle = "#639e65";
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.fillStyle = "#80ae71";
@@ -43,9 +46,18 @@ function render(): void {
     else drawSprite(context, player, player.id === playerId, frames.get(player.id) ?? 0,
       blinks.isBlinking(player.id));
   }
+  return hitEffects.draw(context, players, performance.now());
+}
+
+function animateHits(): void {
+  hitAnimation = null;
+  if (render()) {
+    hitAnimation = requestAnimationFrame(animateHits);
+  }
 }
 
 function updateWorld(next: Player[], nextSlime: Slime): void {
+  const hit = hitEffects.recordDamage(players, next, performance.now());
   slime = nextSlime;
   const self = next.find((player) => player.id === playerId);
   hearts.textContent = self ? "♥".repeat(self.health) + "♡".repeat(3 - self.health) : "♡♡♡";
@@ -71,6 +83,13 @@ function updateWorld(next: Player[], nextSlime: Slime): void {
   players = next;
   blinks.sync(next.map((player) => player.id));
   render();
+  if (hit && hitAnimation === null) hitAnimation = requestAnimationFrame(animateHits);
+}
+
+function clearHitEffects(): void {
+  hitEffects.clear();
+  if (hitAnimation !== null) cancelAnimationFrame(hitAnimation);
+  hitAnimation = null;
 }
 
 function connect(): void {
@@ -81,6 +100,7 @@ function connect(): void {
   hearts.textContent = "♡♡♡";
   frames.clear();
   blinks.clear();
+  clearHitEffects();
   render();
   const scheme = location.protocol === "https:" ? "wss:" : "ws:";
   socket = new WebSocket(`${scheme}//${location.host}/api/game/socket`);
@@ -106,6 +126,7 @@ function connect(): void {
     hearts.textContent = "♡♡♡";
     frames.clear();
     blinks.clear();
+    clearHitEffects();
     render();
     window.setTimeout(connect, 1500);
   });

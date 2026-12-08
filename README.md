@@ -8,6 +8,7 @@ positions and facing synchronize.
 
 A slime wanders around the world. Each separate touch costs a heart. After three
 touches the character becomes a ghost that can still move in any direction.
+Each hit briefly flashes around the affected character.
 
 ## Run locally
 
