@@ -11,6 +11,7 @@ export function drawSprite(
   player: Player,
   isMe: boolean,
   frame: number,
+  blinking: boolean,
 ): void {
   const originX = player.x - (spriteWidth - tileSize) / 2;
   const groundY = player.y + (spriteWidth + tileSize) / 2;
@@ -18,7 +19,8 @@ export function drawSprite(
   const verticalScale = spriteHeight / tileSize;
   const coat = isMe ? "#b97746" : "#517da2";
   const hat = isMe ? "#f5cb59" : "#7bc8eb";
-  const hair = "#392e46";
+  const hair = "#865c3a";
+  const outline = "#392e46";
   const skin = "#f4cba3";
   const boots = "#282536";
   const mirror = player.facing === "left";
@@ -36,7 +38,7 @@ export function drawSprite(
   const stride = frame === 0 ? 0 : frame % 2 === 0 ? 1 : -1;
   fill(4 + stride, 13, 3, 3, boots);
   fill(9 - stride, 13, 3, 3, boots);
-  fill(3, 8, 10, 5, hair);
+  fill(3, 8, 10, 5, outline);
   fill(4, 8, 8, 5, coat);
   fill(2, 9, 2, 4, skin);
   fill(12, 9, 2, 4, skin);
@@ -48,12 +50,12 @@ export function drawSprite(
   } else if (player.facing === "down") {
     fill(4, 2, 8, 3, hat);
     fill(5, 4, 6, 4, skin);
-    fill(6, 5, 1, 1, boots);
-    fill(9, 5, 1, 1, boots);
+    fill(6, 5, 1, 1, blinking ? "#b88062" : boots);
+    fill(9, 5, 1, 1, blinking ? "#b88062" : boots);
   } else {
     fill(4, 2, 7, 3, hat);
     fill(5, 4, 6, 4, skin);
-    fill(9, 5, 1, 1, boots);
+    fill(9, 5, 1, 1, blinking ? "#b88062" : boots);
     fill(11, 6, 1, 1, skin);
     fill(4, 9, 2, 4, hair);
   }

@@ -4,7 +4,7 @@ import { drawSprite, spriteHeight, spriteWidth } from "./sprite";
 
 type Rectangle = { x: number; y: number; width: number; height: number; color: string };
 
-function draw(facing: Player["facing"], frame = 0): Rectangle[] {
+function draw(facing: Player["facing"], frame = 0, blinking = false): Rectangle[] {
   const rectangles: Rectangle[] = [];
   const context = {
     fillStyle: "",
@@ -12,7 +12,7 @@ function draw(facing: Player["facing"], frame = 0): Rectangle[] {
       rectangles.push({ x, y, width, height, color: this.fillStyle });
     },
   };
-  drawSprite(context, { id: "player", x: 100, y: 100, facing }, true, frame);
+  drawSprite(context, { id: "player", x: 100, y: 100, facing }, true, frame, blinking);
   return rectangles;
 }
 
@@ -44,5 +44,15 @@ describe("character sprite", () => {
       .filter(({ color, width, height }) => color === "#282536" && width === 9 && height === 13)
       .map(({ x }) => x);
     expect(feet(1)).not.toEqual(feet(2));
+  });
+
+  it("uses brown hair on the back of the head and closes visible eyes", () => {
+    expect(draw("up").some(({ color, width, height }) =>
+      color === "#865c3a" && width === 24 && height === 18)).toBe(true);
+    const closed = draw("down", 0, true);
+    expect(closed.filter(({ color }) => color === "#b88062")).toHaveLength(2);
+    expect(closed.filter(({ color, width }) => color === "#282536" && width === 3))
+      .toHaveLength(0);
+    expect(draw("left", 0, true).filter(({ color }) => color === "#b88062")).toHaveLength(1);
   });
 });

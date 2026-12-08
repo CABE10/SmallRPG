@@ -2,6 +2,7 @@ import "./style.css";
 import { parseGameMessage, type Player } from "./protocol";
 import { drawSprite } from "./sprite";
 import { MovementInput } from "./movementInput";
+import { BlinkAnimation } from "./blinkAnimation";
 
 function requiredElement<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -19,6 +20,7 @@ let playerId: string | null = null;
 let players: Player[] = [];
 let socket: WebSocket;
 const frames = new Map<string, number>();
+const blinks = new BlinkAnimation(render);
 
 function render(): void {
   context.fillStyle = "#639e65";
@@ -33,7 +35,8 @@ function render(): void {
   context.fillRect(0, 224, canvas.width, 48);
   context.fillRect(304, 0, 48, canvas.height);
   for (const player of players) {
-    drawSprite(context, player, player.id === playerId, frames.get(player.id) ?? 0);
+    drawSprite(context, player, player.id === playerId, frames.get(player.id) ?? 0,
+      blinks.isBlinking(player.id));
   }
 }
 
@@ -56,6 +59,7 @@ function updatePlayers(next: Player[]): void {
     }
   }
   players = next;
+  blinks.sync(next.map((player) => player.id));
   render();
 }
 
@@ -64,6 +68,7 @@ function connect(): void {
   playerId = null;
   players = [];
   frames.clear();
+  blinks.clear();
   render();
   const scheme = location.protocol === "https:" ? "wss:" : "ws:";
   socket = new WebSocket(`${scheme}//${location.host}/api/game/socket`);
@@ -86,6 +91,7 @@ function connect(): void {
     playerId = null;
     players = [];
     frames.clear();
+    blinks.clear();
     render();
     window.setTimeout(connect, 1500);
   });
