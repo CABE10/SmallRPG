@@ -3,7 +3,7 @@
 A browser RPG prototype with a C# game server and a TypeScript client.
 The game opens directly to the world. Hold an arrow key or WASD to move continuously
 in four directions. The 48 by 72 pixel sprite faces and walks in the direction
-you move, wears a purple backpack, and blinks briefly every 3 to 5 seconds. Open another tab to see
+you move, has blonde hair and a purple backpack, and blinks briefly every 3 to 5 seconds. Open another tab to see
 positions and facing synchronize.
 
 ## Run locally

@@ -46,9 +46,9 @@ describe("character sprite", () => {
     expect(feet(1)).not.toEqual(feet(2));
   });
 
-  it("uses brown hair on the back of the head and closes visible eyes", () => {
+  it("uses blonde hair on the back of the head and closes visible eyes", () => {
     expect(draw("up").some(({ color, width, height }) =>
-      color === "#865c3a" && width === 24 && height === 18)).toBe(true);
+      color === "#e6bd64" && width === 24 && height === 18)).toBe(true);
     const closed = draw("down", 0, true);
     expect(closed.filter(({ color }) => color === "#b88062")).toHaveLength(2);
     expect(closed.filter(({ color, width }) => color === "#282536" && width === 3))
@@ -60,11 +60,21 @@ describe("character sprite", () => {
     const packColors = new Set(["#7742ab", "#4d2a70", "#ad7dd4"]);
     const packRects = (facing: Player["facing"]) => draw(facing)
       .filter(({ color }) => packColors.has(color));
-    expect(packRects("up").some(({ color, width }) =>
-      color === "#4d2a70" && width === 18)).toBe(true);
+    expect(packRects("up").some(({ color, width, height }) =>
+      color === "#4d2a70" && width === 36 && height === 45)).toBe(true);
     expect(packRects("down")).toHaveLength(0);
-    expect(packRects("right").some(({ color }) => color === "#7742ab")).toBe(true);
-    expect(packRects("left").some(({ color }) => color === "#7742ab")).toBe(true);
+    expect(packRects("right").some(({ color, width, height }) =>
+      color === "#4d2a70" && width === 18 && height === 36)).toBe(true);
+    expect(packRects("left").some(({ color, width, height }) =>
+      color === "#4d2a70" && width === 18 && height === 36)).toBe(true);
     expect(packRects("left")[0].x).toBeGreaterThan(packRects("right")[0].x);
+
+    const visibleColor = (facing: Player["facing"], x: number, y: number) =>
+      draw(facing).filter((rect) =>
+        x >= rect.x && x < rect.x + rect.width &&
+        y >= rect.y && y < rect.y + rect.height).at(-1)?.color;
+    expect(visibleColor("up", 91, 84)).toBe("#4d2a70");
+    expect(visibleColor("up", 125, 127)).toBe("#4d2a70");
+    expect(visibleColor("right", 88, 88)).toBe("#4d2a70");
   });
 });
